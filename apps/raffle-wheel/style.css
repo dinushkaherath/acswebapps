@@ -1,0 +1,54 @@
+/* Design themes: clean (default) / festive / dark. Same layout, CSS variables per theme. */
+:root,[data-theme="clean"]{--bg:#f7f5ef;--card:#fffdf8;--text:#1d2a33;--muted:#5f6d66;--border:#ddd6c4;--accent:#082b46;--accent-text:#fff;--gold:#b98a2f;--radius:14px;--head-font:Georgia,'Times New Roman',serif;--body-size:16px;--shadow:0 1px 4px rgb(8 43 70/.08)}
+[data-theme="festive"]{--bg:#fff3e0;--card:#ffffff;--text:#2b1035;--muted:#7a4a63;--border:#f3c6d8;--accent:#d81b60;--accent-text:#fff;--gold:#ff9800;--radius:22px;--head-font:system-ui,sans-serif;--body-size:17px;--shadow:0 6px 22px rgb(216 27 96/.22)}
+[data-theme="dark"]{--bg:#05070d;--card:#101623;--text:#f5f8ff;--muted:#b8c4d9;--border:#2c3a55;--accent:#ffd54f;--accent-text:#14100a;--gold:#ffd54f;--radius:16px;--head-font:system-ui,sans-serif;--body-size:19px;--shadow:0 0 0 1px rgb(255 213 79/.15),0 10px 34px rgb(0 0 0/.6)}
+*{box-sizing:border-box}body{margin:0;font:var(--body-size)/1.5 system-ui,sans-serif;background:var(--bg);color:var(--text)}
+header{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;padding:.7rem 1rem;border-bottom:1px solid var(--border);background:var(--card)}
+h1{font-size:1.25rem;margin:0}.spacer{flex:1}.muted{color:var(--muted);font-size:.9rem}
+button,select,input[type=file]{min-height:44px;font:inherit;border:1px solid var(--border);border-radius:10px;background:var(--card);color:var(--text);padding:.45rem .8rem;cursor:pointer}
+button.primary{background:var(--accent);color:#fff;border-color:var(--accent);font-weight:700}
+button:disabled{opacity:.5;cursor:default}
+main{display:grid;grid-template-columns:minmax(300px,1fr) 380px;gap:1rem;padding:1rem;max-width:1200px;margin:0 auto}
+@media(max-width:820px){main{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:1rem}
+.wheelwrap{text-align:center;position:relative}
+canvas{width:min(88vw,520px);height:auto;aspect-ratio:1}
+.pointer{font-size:2rem;line-height:1;color:var(--gold)}
+#winner{font-size:1.6rem;font-weight:800;min-height:2.4rem;text-align:center}
+textarea{width:100%;min-height:110px;font:14px ui-monospace,monospace;border:1px solid var(--border);border-radius:10px;background:var(--bg);color:var(--text);padding:.6rem}
+.row{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;margin:.6rem 0}
+ul{padding-left:1.2rem}li{margin:.25rem 0}
+label{display:flex;gap:.45rem;align-items:center;min-height:44px}
+input[type=checkbox]{width:22px;height:22px}
+.acswebapps-help{position:fixed;right:12px;bottom:12px;z-index:30}
+.acswebapps-help summary{width:44px;height:44px;border-radius:50%;background:var(--card);border:1px solid var(--border);display:grid;place-items:center;cursor:pointer;list-style:none;font-weight:700}
+.acswebapps-help nav{position:absolute;right:0;bottom:52px;width:min(88vw,340px);background:var(--card);border:1px solid var(--border);border-radius:12px;padding:1rem;box-shadow:0 8px 30px rgb(0 0 0/.25)}
+body.presenting header,body.presenting .controls,body.presenting .acswebapps-help{display:none}
+body.presenting main{grid-template-columns:1fr;max-width:none}
+body.presenting canvas{width:min(92vw,78vh)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+
+/* Theme application */
+body{font-size:var(--body-size)}
+h1,h2{font-family:var(--head-font)}
+.card,header{box-shadow:var(--shadow)}
+.card{border-radius:var(--radius)}
+button.primary{color:var(--accent-text)}
+.themePick{display:flex;gap:.45rem;align-items:center;min-height:44px;font-weight:600}
+[data-theme="festive"] body{background:
+ radial-gradient(circle at 8% 12%,rgb(255 152 0/.35) 0 10px,transparent 11px),
+ radial-gradient(circle at 92% 18%,rgb(216 27 96/.30) 0 12px,transparent 13px),
+ radial-gradient(circle at 78% 88%,rgb(0 188 212/.30) 0 10px,transparent 11px),
+ radial-gradient(circle at 15% 92%,rgb(124 77 255/.28) 0 12px,transparent 13px),
+ linear-gradient(160deg,#fff3e0,#ffe0ec 55%,#e0f2f1)}
+[data-theme="festive"] h1{font-weight:900;letter-spacing:.01em;text-transform:uppercase}
+[data-theme="festive"] button.primary{background:linear-gradient(90deg,#d81b60,#ff9800);border-color:transparent;font-size:1.1em}
+[data-theme="dark"] h1{font-weight:800;letter-spacing:.02em}
+[data-theme="dark"] .muted{color:var(--muted)}
+body.presenting{font-size:calc(var(--body-size)*1.35)}
+
+[data-theme="festive"] .pointer{font-size:2.6rem;color:#d81b60;text-shadow:0 2px 0 #ff9800}
+[data-theme="festive"] #winner{font-size:2.1rem;color:#d81b60}
+[data-theme="dark"] .pointer{font-size:2.6rem;text-shadow:0 0 18px rgb(255 213 79/.8)}
+[data-theme="dark"] #winner{font-size:2.2rem;color:var(--gold)}
+[data-theme="clean"] #winner{font-family:var(--head-font)}

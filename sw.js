@@ -4,7 +4,7 @@
 // - Icons and the Inter font are stale-while-revalidate.
 // - Everything under apps/ is left alone: each app has its own service worker and cache.
 // Bump VERSION whenever index.html, manifest.json, sw.js or anything in SHELL changes.
-const VERSION = "acswebapps-home-v58";
+const VERSION = "acswebapps-home-v60";
 const SHELL = [
   "./",
   "index.html",

@@ -192,4 +192,13 @@ window.APPS = [
     tags: ["Study", "Tools", "Reading"],
     status: "beta"
   },
+  {
+    id: "raffle-wheel",
+    name: "Raffle Wheel",
+    description: "Import raffle entries and spin a weighted wheel, with winners export. It works offline.",
+    icon: "🎡",
+    iconUrl: "apps/raffle-wheel/icons/icon.svg",
+    tags: ["Tools", "Presentation"],
+    status: "beta"
+  },
 ];

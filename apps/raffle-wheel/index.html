@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="clean">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Raffle Wheel — ACS Web Apps</title>
+<meta name="description" content="Import raffle entries and spin a weighted wheel, with winners export. Works offline.">
+<meta name="theme-color" content="#082b46">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="icons/icon.svg">
+<link rel="manifest" href="manifest.webmanifest">
+<script>
+if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
+  window.addEventListener("load", function () {
+    navigator.serviceWorker.register("sw.js").catch(function () {});
+  });
+}
+</script>
+<script>try{var t=localStorage.getItem("raffle-wheel-theme");if(t==="festive"||t==="clean"||t==="dark")document.documentElement.dataset.theme=t}catch(_){}</script>
+<link rel="stylesheet" href="style.css">
+<style id="acswebapps-no-pinch-style">html{touch-action:pan-x pan-y}</style>
+<script id="acswebapps-no-pinch">
+// Keep browser pinch zoom from interfering with app gestures; preserve single-finger scrolling.
+(function () {
+  function preventPinch(event) { if (event.cancelable) event.preventDefault(); }
+  document.addEventListener('gesturestart', preventPinch, { passive: false });
+  document.addEventListener('gesturechange', preventPinch, { passive: false });
+  document.addEventListener('touchmove', function (event) {
+    if (event.touches.length > 1) preventPinch(event);
+  }, { passive: false });
+  document.addEventListener('wheel', function (event) {
+    if (event.ctrlKey) preventPinch(event);
+  }, { passive: false });
+}());
+</script>
+<style id="acswebapps-update-style">
+.acs-update{margin-top:14px;padding-top:12px;border-top:1px solid currentColor;white-space:normal;font:13px/1.5 system-ui,sans-serif;letter-spacing:normal;text-transform:none;text-align:left}
+.acs-update [data-acs-update-button]{display:inline-block;min-height:44px;max-width:100%;border:1px solid currentColor;border-radius:8px;padding:8px 12px;background:transparent;color:inherit;font:600 13px system-ui,sans-serif;cursor:pointer;letter-spacing:normal;text-transform:none}
+.acs-update [data-acs-update-button]:disabled{opacity:.55;cursor:wait}
+.acs-update [data-acs-update-button]:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+.acs-update p{margin:6px 0 0!important;color:inherit!important;font:12px/1.5 system-ui,sans-serif;letter-spacing:normal;text-transform:none;overflow-wrap:anywhere}
+.acs-update-note{opacity:.8}
+[data-acs-update-status]:empty{display:none}
+.update-row.acs-update{margin-top:0;padding-top:2px;border-top:0;font:inherit}
+.update-row.acs-update p{margin:0!important}
+</style>
+<style id="acswebapps-directory-home-style">
+#acswebapps-directory-home {
+  position: fixed;
+  left: calc(12px + env(safe-area-inset-left));
+  bottom: calc(12px + env(safe-area-inset-bottom));
+  z-index: 32;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid #80848a;
+  border-radius: 999px;
+  background: #f8fafc;
+  color: #1f2937;
+  box-shadow: 0 2px 8px rgb(0 0 0 / .18);
+  font: 600 13px/1 system-ui, sans-serif;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer !important;
+}
+@media (prefers-color-scheme: dark) {
+  #acswebapps-directory-home { background: #20242b; color: #f8fafc; }
+}
+#acswebapps-directory-home:hover { text-decoration: underline; }
+#acswebapps-directory-home:focus-visible { outline: 2px solid #527dff; outline-offset: 3px; }
+:fullscreen #acswebapps-directory-home { display: none; }
+:-webkit-full-screen #acswebapps-directory-home { display: none; }
+</style>
+</head>
+<body>
+<header><h1 id="title">Raffle Wheel</h1><span class="muted" id="count"></span><span class="spacer"></span>
+<label class="themePick">Design <select id="theme" aria-label="Design theme"><option value="clean">Clean minimal</option><option value="festive">Festive</option><option value="dark">Dark presentation</option></select></label>
+<button id="present">Present</button></header>
+<main>
+<section class="card wheelwrap">
+<div class="pointer" aria-hidden="true">▼</div>
+<canvas id="wheel" width="640" height="640" role="img" aria-label="Raffle wheel"></canvas>
+<div id="winner" role="status" aria-live="polite"></div>
+<div class="row" style="justify-content:center"><button id="spin" class="primary">Spin</button>
+<label><input type="checkbox" id="removeWinner"> Remove winner after spin</label></div>
+<p class="muted">Presentation mode: Space spins, Esc exits.</p>
+</section>
+<section class="card controls">
+<h2>Entries</h2>
+<div class="row"><input type="file" id="file" accept=".json,.csv,.txt,application/json,text/csv" aria-label="Import entries file">
+<button id="sample">Load sample</button></div>
+<textarea id="paste" placeholder='Paste JSON {"entries":[{"name":"Esther","weight":3}]} or CSV name,weight'></textarea>
+<div class="row"><button id="importPaste" class="primary">Import pasted data</button><span class="muted" id="status" role="status"></span></div>
+<div class="row"><input id="newName" placeholder="Add a name" aria-label="Add a name">
+<input id="newWeight" type="number" min="1" value="1" style="width:6rem" aria-label="Entries">
+<button id="addEntry">Add</button></div>
+<ul id="entryList"></ul>
+<h2>Winners</h2>
+<ul id="winnerList"></ul>
+<div class="row"><button id="exportJson">Export winners JSON</button>
+<button id="exportCsv">Export winners CSV</button><button id="clearWinners">Clear winners</button></div>
+</section>
+</main>
+<details class="acswebapps-help"><summary aria-label="Help and navigation" title="Help and navigation">?</summary><nav aria-label="App navigation">Raffle Wheel is part of the <a href="../../" style="color:inherit;text-decoration:underline">ACS Web Apps project</a>. Import raffle entries and spin a weighted wheel, with winners export. It works offline; imported data stays on this device. <div class="acs-update" data-acs-update><button type="button" data-acs-update-button>Check for updates</button><p class="acs-update-note">Save your work first; an update restarts the app.</p><p data-acs-update-status role="status" aria-live="polite"></p></div></nav></details>
+<script src="deeplink.js"></script>
+<script src="app.js"></script>
+<script id="acswebapps-updater" data-version="raffle-wheel-v2">
+// Self-contained app updater. Keep data-version aligned with this app's service-worker cache.
+(function () {
+  'use strict';
+  const pageVersion = document.currentScript.dataset.version;
+  let busy = false;
+  function report(message) {
+    document.querySelectorAll('[data-acs-update-status]').forEach(node => { node.textContent = message; });
+  }
+  function deadline(task, milliseconds) {
+    return new Promise((resolve, reject) => {
+      const timer = setTimeout(() => reject(Error('The update check timed out. Please try again.')), milliseconds);
+      Promise.resolve(task).then(value => { clearTimeout(timer); resolve(value); }, error => { clearTimeout(timer); reject(error); });
+    });
+  }
+  function activate(worker) {
+    return new Promise((resolve, reject) => {
+      const timer = setTimeout(() => finish(Error('The update could not finish installing. Please try again.')), 30000);
+      function finish(error) {
+        clearTimeout(timer);
+        worker.removeEventListener('statechange', inspect);
+        if (error) reject(error); else resolve();
+      }
+      function inspect() {
+        if (worker.state === 'redundant') finish(Error('The update did not install. Please try again.'));
+        else if (worker.state === 'activated') finish();
+        else if (worker.state === 'installed') {
+          try { worker.postMessage({ type: 'ACS_SKIP_WAITING' }); } catch (error) { finish(error); }
+        }
+      }
+      worker.addEventListener('statechange', inspect);
+      inspect();
+    });
+  }
+  function versionOf(worker) {
+    return new Promise((resolve, reject) => {
+      const channel = new MessageChannel();
+      const timer = setTimeout(() => finish(Error('Could not verify the app version. Please try again.')), 5000);
+      function finish(error, value) {
+        clearTimeout(timer);
+        channel.port1.close();
+        if (error) reject(error); else resolve(value);
+      }
+      channel.port1.onmessage = event => {
+        const version = event.data && event.data.version;
+        if (typeof version !== 'string' || !/^.+-v\d+$/.test(version)) finish(Error('The app returned an invalid update version.'));
+        else finish(null, version);
+      };
+      try { worker.postMessage({ type: 'ACS_GET_VERSION' }, [channel.port2]); } catch (error) { finish(error); }
+    });
+  }
+  async function check() {
+    if (busy) return;
+    if (!('serviceWorker' in navigator) || !/^https?:$/.test(location.protocol)) {
+      report('Updates are available from the website or installed app.'); return;
+    }
+    if (navigator.onLine === false) { report('You’re offline. Connect to the internet and try again.'); return; }
+    busy = true;
+    document.querySelectorAll('[data-acs-update-button]').forEach(button => { button.disabled = true; });
+    report('Checking for updates…');
+    try {
+      const registration = await deadline(navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }), 20000);
+      await deadline(registration.update(), 20000);
+      const candidate = registration.installing || registration.waiting;
+      if (candidate) { report('Downloading update…'); await activate(candidate); }
+      const worker = registration.active || navigator.serviceWorker.controller;
+      if (!worker) throw Error('No active app version was found. Please reload and try again.');
+      const version = await versionOf(worker);
+      if (version !== pageVersion) { report('Update ready. Restarting…'); location.reload(); }
+      else report('This app is up to date.');
+    } catch (error) {
+      report(error.message && /update|version|install|reload/i.test(error.message)
+        ? error.message : 'Could not check for updates. Check your connection and try again.');
+    } finally {
+      busy = false;
+      document.querySelectorAll('[data-acs-update-button]').forEach(button => { button.disabled = false; });
+    }
+  }
+  // Some apps dismiss help on any click/key. Keep updater interactions inside help.
+  document.addEventListener('pointerdown', event => {
+    if (event.target.closest('[data-acs-update]')) event.stopPropagation();
+  }, true);
+  document.addEventListener('keydown', event => {
+    if (event.key !== 'Escape' && event.target.closest('[data-acs-update]')) event.stopPropagation();
+  }, true);
+  document.addEventListener('click', event => {
+    if (!event.target.closest('[data-acs-update-button]')) return;
+    event.preventDefault(); event.stopPropagation(); check();
+  }, true);
+}());
+</script>
+<script id="acswebapps-directory-navigation">
+// Keep this self-contained so an app can also be hosted on its own.
+(function () {
+  "use strict";
+  if (window.top !== window || !/^https?:$/.test(location.protocol)) return;
+
+  const folder = new URL("./", location.href).pathname;
+  try {
+    if (sessionStorage.getItem("acswebapps-directory-launch") !== folder) return;
+  } catch (error) {
+    return;
+  }
+
+  const home = document.createElement("a");
+  home.id = "acswebapps-directory-home";
+  home.href = "../../";
+  home.textContent = "← Home";
+  home.setAttribute("aria-label", "Back to ACS Web Apps home");
+  // Preserve Enter activation when the app has document-wide keyboard shortcuts.
+  home.addEventListener("keydown", (event) => {
+    if (event.key === "Enter") event.stopPropagation();
+  });
+  document.body.appendChild(home);
+}());
+</script>
+<script id="acswebapps-usage">
+// ACS Web Apps usage counts: keep this self-contained copy in each app in sync.
+(function () {
+  "use strict";
+  var app = "raffle-wheel";
+  var endpoint = "https://atlantachristianstudents.goatcounter.com/count";
+  if (!/^https?:$/.test(location.protocol) ||
+      /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) ||
+      navigator.webdriver || navigator.doNotTrack === "1" || navigator.globalPrivacyControl) return;
+
+  // Each tab owns its queue, avoiding duplicate sends from other open tabs.
+  // Storage failure must never prevent an app from opening.
+  var key = "acswebapps-usage-v1:" + app, queue = [], sending = false, retry = null;
+  var opened = false, installed = false, lifetime = 7 * 24 * 60 * 60 * 1000;
+  try {
+    var saved = JSON.parse(sessionStorage.getItem(key) || "[]");
+    if (Array.isArray(saved)) queue = saved.filter(function (item) {
+      return item && /^(open|installed-open|install)$/.test(item.event) &&
+        typeof item.time === "number" && item.time <= Date.now() && Date.now() - item.time < lifetime;
+    }).slice(-100);
+  } catch (_) {}
+  function save() {
+    try {
+      if (queue.length) sessionStorage.setItem(key, JSON.stringify(queue));
+      else sessionStorage.removeItem(key);
+    } catch (_) {}
+  }
+  function record(event) {
+    queue.push({ event: event, time: Date.now() });
+    queue = queue.slice(-100);
+    save();
+    flush();
+  }
+  function flush() {
+    if (sending || !queue.length || navigator.onLine === false) return;
+    if (retry) { clearTimeout(retry); retry = null; }
+    while (queue.length && Date.now() - queue[0].time >= lifetime) queue.shift();
+    save();
+    if (!queue.length) return;
+    sending = true;
+    var item = queue[0], pixel = new Image(), timer;
+    function finish(ok) {
+      if (!pixel) return;
+      clearTimeout(timer);
+      pixel.onload = pixel.onerror = null;
+      pixel = null;
+      sending = false;
+      if (ok) {
+        var index = queue.indexOf(item);
+        if (index !== -1) queue.splice(index, 1);
+        save();
+        flush();
+      } else if (document.visibilityState === "visible") {
+        retry = setTimeout(function () { retry = null; flush(); }, 60000);
+      }
+    }
+    pixel.onload = function () { finish(true); };
+    pixel.onerror = function () { finish(false); };
+    pixel.referrerPolicy = "no-referrer";
+    timer = setTimeout(function () { finish(false); }, 15000);
+    // Fixed event paths only: never include location, document title, or user content.
+    pixel.src = endpoint + "?p=" + encodeURIComponent("apps/" + app + "/" + item.event) +
+      "&t=" + encodeURIComponent(app + " " + item.event) + "&e=1&r=&rnd=" + Math.random();
+  }
+  function open() {
+    if (opened || document.visibilityState !== "visible") return;
+    opened = true;
+    record("open");
+    if (navigator.standalone === true ||
+        (window.matchMedia && window.matchMedia("(display-mode: standalone), (display-mode: minimal-ui)").matches)) {
+      record("installed-open");
+    }
+  }
+  window.addEventListener("appinstalled", function () {
+    if (installed) return;
+    installed = true;
+    record("install");
+  });
+  window.addEventListener("online", flush);
+  document.addEventListener("visibilitychange", function () {
+    open();
+    if (document.visibilityState === "visible") flush();
+  });
+  open();
+  flush();
+}());
+</script>
+</body>
+</html>
