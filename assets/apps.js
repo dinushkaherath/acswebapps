@@ -192,4 +192,13 @@ window.APPS = [
     tags: ["Study", "Tools", "Reading"],
     status: "beta"
   },
+  {
+    id: "word-agents",
+    name: "Word Agents",
+    description: "Codenames-style word game: 5x5 board, spymaster key, shareable game codes, custom word packs, and an offline clue suggestion engine. Works offline.",
+    icon: "🕵️",
+    iconUrl: "apps/word-agents/icons/icon.svg",
+    tags: ["Games", "Party", "Words"],
+    status: "beta"
+  },
 ];
