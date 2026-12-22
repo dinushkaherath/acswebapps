@@ -11,10 +11,13 @@
  *   status:      "live" | "beta" | "soon"   ("soon" cards are not clickable)
  *   url:         optional; defaults to "apps/<id>/"; may point to a site redirect or external app
  *   groupWith:   optional id of another app whose card opens both apps in a chooser
+ *   version:     cache version in apps/<id>/sw.js; keep in sync when bumping
+ *                (scripts/check-versions.py verifies registry, sw.js and index.html agree)
  */
 window.APPS = [
   {
     id: "define",
+    version: "define-v15",
     name: "Define",
     description: "Look up English words, trace their origins, and explore source-backed definitions. The starter works offline, and the complete pack enables full offline lookup when available.",
     icon: "📖",
@@ -24,6 +27,7 @@ window.APPS = [
   },
   {
     id: "rise",
+    version: "rise-v105",
     name: "Rise",
     description: "Start the day with a verse from the Recovery Version. Install it to your phone’s home screen for a quiet, one-tap morning opening.",
     icon: "☀️",
@@ -33,6 +37,7 @@ window.APPS = [
   },
   {
     id: "bible-compare",
+    version: "bible-compare-v9",
     name: "Bible Compare",
     description: "Read Scripture and compare the same verses side by side across translations, with the Recovery Version first. It works offline.",
     icon: "⇄",
@@ -42,6 +47,7 @@ window.APPS = [
   },
   {
     id: "bible-connections",
+    version: "bible-connections-v22",
     name: "Bible Connections",
     description: "Explore Bible cross-references in an interactive map. Trace connections between chapters and verses, entirely offline.",
     icon: "🌈",
@@ -51,6 +57,7 @@ window.APPS = [
   },
   {
     id: "chronological-bible",
+    version: "chronological-bible-v52",
     name: "Chronological Bible",
     description: "Read the Recovery Version in a chronological sequence adapted from Edward Reese. It works offline.",
     icon: "📖",
@@ -60,6 +67,7 @@ window.APPS = [
   },
   {
     id: "meeting-schedule",
+    version: "meeting-schedule-v8",
     name: "Meeting Schedule",
     description: "Create a meeting schedule and present it full-screen with an optional date.",
     icon: "🗓",
@@ -69,6 +77,7 @@ window.APPS = [
   },
   {
     id: "show-time",
+    version: "show-time-v48",
     name: "Show Time",
     description: "A minimal full-screen timer, clock, and stopwatch. Use keyboard controls and keep a private session history.",
     icon: "◷",
@@ -78,6 +87,7 @@ window.APPS = [
   },
   {
     id: "bible-translation-explorer",
+    version: "bible-translation-explorer-v46",
     name: "Bible Translation Explorer",
     description: "Compare 11 Bible translations with adjustable literalness and readability weights. Export scores and charts offline.",
     icon: "📊",
@@ -87,6 +97,7 @@ window.APPS = [
   },
   {
     id: "bible-translation-explorer-original",
+    version: "bible-translation-original-study-v7",
     name: "Bible Translation Explorer (Wu 2017)",
     description: "Explore literalness and readability scores for nine translations from Wu’s 2017 study, alongside an independent Recovery Version estimate.",
     icon: "📊",
@@ -97,6 +108,7 @@ window.APPS = [
   },
   {
     id: "logostype",
+    version: "logostype-v289",
     name: "Logos Type",
     description: "Type the Scriptures and read what you typed. Practice on your own or race against friends.",
     icon: "⌨",
@@ -107,6 +119,7 @@ window.APPS = [
   },
   {
     id: "test",
+    version: "test-v23",
     name: "Test",
     description: "Recite memorized text by typing it, whether it's a Bible verse or another passage. Compare your response with the reference to find missing, changed, and extra words.",
     icon: "✓",
@@ -117,6 +130,7 @@ window.APPS = [
   },
   {
     id: "verse-review",
+    version: "verse-review-v14",
     name: "Verse Review",
     description: "Create Bible verse flashcards to practice memorizing Scripture, then review each card on a spaced schedule. Private and offline-friendly.",
     icon: "🧠",
@@ -127,6 +141,7 @@ window.APPS = [
   },
   {
     id: "big-text",
+    version: "big-text-v184",
     name: "Show Songs",
     description: "Display hymn numbers or lyrics full-screen, seamlessly.",
     icon: "🎵",
@@ -137,6 +152,7 @@ window.APPS = [
   },
   {
     id: "verses",
+    version: "verse-lookup-v72",
     name: "Show Words",
     description: "Look up a Bible verse and display it full-screen for projectors and livestreams.",
     icon: "▤",
@@ -147,6 +163,7 @@ window.APPS = [
   },
   {
     id: "tunes",
+    version: "tunes-v25",
     name: "Tune",
     description: "Chromatic instrument tuner using your device microphone. Great for guitars, ukuleles, and vocals.",
     icon: "🎸",
@@ -157,6 +174,7 @@ window.APPS = [
   },
   {
     id: "qr-code",
+    version: "qr-code-v7",
     name: "QR Code",
     description: "Create static, customizable QR codes from any text or link. Works offline.",
     icon: "🔳",
@@ -166,6 +184,7 @@ window.APPS = [
   },
   {
     id: "verse-designer",
+    version: "verse-designer-v28",
     name: "Verse Designer",
     description: "Design beautiful Bible verse wallpapers and shareable images with custom typography and gradients. Export as PNG, offline.",
     icon: "❝",
@@ -175,6 +194,7 @@ window.APPS = [
   },
   {
     id: "songs",
+    version: "songbook-v13",
     name: "Songbook",
     description: "Browse thousands of songs, build set lists, and present lyrics full-screen. Works offline.",
     icon: "🎵",
@@ -185,6 +205,7 @@ window.APPS = [
   },
   {
     id: "verse-inserter",
+    version: "verse-inserter-v25",
     name: "Verse Inserter",
     description: "Paste or upload an outline and it finds the verse references, lets you review the uncertain ones, and inserts the verse text where you choose. It works offline.",
     icon: "📥",

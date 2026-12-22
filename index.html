@@ -179,9 +179,11 @@
         <button id="minimal-display-toggle" class="primary" type="button" aria-keyshortcuts="M">Enter minimal display</button>
         <kbd>M</kbd>
       </div>
-      <button id="check-for-updates" class="primary" type="button" aria-keyshortcuts="Meta+U">Check for updates</button>
-      <kbd>⌘U</kbd>
-      <p id="update-status" class="hint" role="status"></p>
+      <div data-acs-update>
+        <button id="check-for-updates" class="primary" type="button" data-acs-update-button aria-keyshortcuts="Meta+U">Check for updates</button>
+        <kbd>⌘U</kbd>
+        <p id="update-status" class="hint" role="status" data-acs-update-status></p>
+      </div>
       <form method="dialog">
         <button class="icon-btn" type="submit" aria-label="Close help">×</button>
       </form>
@@ -216,25 +218,6 @@
     </dialog>
 
     <script src="assets/apps.js"></script>
-    <script id="acswebapps-updater" src="assets/main.js" data-version="acswebapps-home-v58"></script>
-    <script>
-      if ("serviceWorker" in navigator && location.protocol !== "file:") {
-        const hadController = !!navigator.serviceWorker.controller;
-        let reloading = false;
-        navigator.serviceWorker.addEventListener("controllerchange", () => {
-          if (!hadController || reloading) return;
-          reloading = true;
-          location.reload();
-        });
-        addEventListener("load", () => {
-          navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).then((registration) => {
-            registration.update().catch(() => {});
-            document.addEventListener("visibilitychange", () => {
-              if (document.visibilityState === "visible") registration.update().catch(() => {});
-            });
-          }).catch(() => {});
-        });
-      }
-    </script>
+    <script id="acswebapps-updater" src="assets/main.js" data-version="acswebapps-home-v59"></script>
   </body>
 </html>
