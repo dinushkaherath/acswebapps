@@ -1,7 +1,7 @@
 // Cache the app shell. Downloaded packs live exclusively in IndexedDB.
 importScripts("dictionary.js");
 
-const VERSION = "define-v14";
+const VERSION = "define-v15";
 const SCOPE = new URL(self.registration.scope);
 const PREFIX = "define:" + SCOPE.pathname + ":";
 const CACHE = PREFIX + VERSION;
@@ -13,16 +13,14 @@ const assets = new Set(FILES.map(file => new URL(file, SCOPE).pathname));
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(
     FILES.map(file => new Request(new URL(file, SCOPE), { cache: "reload" }))
-  )).then(() => self.skipWaiting()));
+  )));
 });
 
 self.addEventListener("activate", event => {
-  event.waitUntil(caches.keys().then(keys => Promise.all(
-    keys.filter(name => name.startsWith(PREFIX) && name !== CACHE).map(name => caches.delete(name))
-  )).then(() => self.clients.claim()));
+  event.waitUntil(caches.keys().then(keys => acsPruneCaches(keys, PREFIX, CACHE)).then(() => self.clients.claim()));
 });
 
-self.addEventListener("fetch", event => {
+self.addEventListener("fetch", event => { if (acsPinned(event)) return;
   const url = new URL(event.request.url);
   if (event.request.method !== "GET" || url.origin !== SCOPE.origin || !assets.has(url.pathname)) return;
   event.respondWith(caches.open(CACHE).then(async cache => {
@@ -111,3 +109,48 @@ self.addEventListener("backgroundfetchclick", event => {
     else await self.clients.openWindow(url);
   })());
 });
+var ACS_CURRENT_VERSION = CACHE;
+
+/* --- ACS versioning: update prompt + revert to previous version ---
+   A new version installs and waits; the page prompts Update / Later and
+   only then sends ACS_SKIP_WAITING. Activate keeps the previous version's
+   cache (acsPruneCaches) so the page can pin/revert to it: while pinned,
+   acsPinned() serves that cache, online or offline. Pin state lives in the
+   "acs-version-pin" cache keyed by scope, mirrored in page localStorage. */
+var acsPin = null;
+function acsPinKey() { return new URL("pin", self.registration.scope).href; }
+function acsReadPin() {
+  return caches.open("acs-version-pin").then(function (c) { return c.match(acsPinKey()); })
+    .then(function (r) { return r ? r.text() : null; })
+    .then(function (v) { acsPin = v || null; return acsPin; })
+    .catch(function () { acsPin = null; return null; });
+}
+self.addEventListener("activate", function (e) { e.waitUntil(acsReadPin()); });
+self.addEventListener("message", function (e) {
+  if (!e.data) return;
+  if (e.data.type === "ACS_SET_PIN") acsPin = e.data.version || null;
+  if (e.data.type === "ACS_GET_STATE" && e.ports[0]) {
+    e.ports[0].postMessage({ version: ACS_CURRENT_VERSION, pin: acsPin });
+  }
+});
+function acsPinned(e) {
+  if (!acsPin || e.request.method !== "GET") return false;
+  var url = new URL(e.request.url);
+  var scope = new URL(self.registration.scope).pathname;
+  if (url.origin !== self.location.origin || url.pathname.indexOf(scope) !== 0) return false;
+  if (url.pathname.indexOf(scope + "apps/") === 0) return false;
+  e.respondWith(caches.open(acsPin).then(function (c) {
+    return c.match(e.request, { ignoreSearch: true }).then(function (hit) {
+      return hit || c.match("index.html") || fetch(e.request);
+    });
+  }));
+  return true;
+}
+function acsPruneCaches(keys, prefix, current) {
+  var num = function (v) { var m = /(\d+)$/.exec(v); return m ? Number(m[1]) : 0; };
+  var versions = keys.filter(function (k) { return k.indexOf(prefix) === 0 && /-v\d+$/.test(k); });
+  var previous = versions.filter(function (k) { return num(k) < num(current); })
+    .sort(function (a, b) { return num(b) - num(a); })[0];
+  return Promise.all(versions.filter(function (k) { return k !== current && k !== previous; })
+    .map(function (k) { return caches.delete(k); }));
+}

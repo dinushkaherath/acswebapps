@@ -88,92 +88,275 @@
   }
 
   /* ---------- directory updates ---------- */
-  const pageVersion = document.currentScript.dataset.version;
   const helpDialog = document.getElementById("help-dialog");
   const updateButton = document.getElementById("check-for-updates");
-  const updateStatus = document.getElementById("update-status");
   document.getElementById("help-toggle")?.addEventListener("click", () => helpDialog.showModal());
-  updateButton?.addEventListener("click", checkForUpdates);
-
-  function withTimeout(task, milliseconds, message) {
-    return new Promise((resolve, reject) => {
-      const timer = setTimeout(() => reject(new Error(message)), milliseconds);
-      task.then(resolve, reject).finally(() => clearTimeout(timer));
-    });
+  function checkForUpdates() {
+    document.querySelector("[data-acs-update-button]")?.click();
   }
+  // Self-contained app updater. Keep data-version aligned with this app's service-worker cache.
+  // Shows the current version, prompts when an online check finds a new version
+  // (Update / Later — never forced), and can revert to the previous saved version.
+  (function () {
+    'use strict';
+    if (window.__acsVersionUI) return;
+    window.__acsVersionUI = true;
+    const pageVersion = document.currentScript.dataset.version;
+    const prefix = pageVersion.replace(/\d+$/, '');
+    const num = v => { const m = /(\d+)$/.exec(v || ''); return m ? Number(m[1]) : 0; };
+    const short = v => 'v' + num(v);
+    const pinKey = 'acs-pin-' + prefix;
+    const dismissKey = 'acs-dismissed-' + prefix;
+    let busy = false;
+    let registration = null;
+    let waitingWorker = null;
+    let waitingVersion = null;
+    let previousVersion = null;
 
-  function waitForActivation(worker) {
-    return new Promise((resolve, reject) => {
-      const finish = (error) => {
-        clearTimeout(timer);
-        worker.removeEventListener("statechange", inspect);
-        if (error) reject(error);
-        else resolve();
-      };
-      const inspect = () => {
-        if (worker.state === "activated") finish();
-        if (worker.state === "redundant") finish(new Error("The update could not install. Please try again."));
-      };
-      const timer = setTimeout(() => finish(new Error("The update took too long to install. Please try again.")), 30000);
-      worker.addEventListener("statechange", inspect);
-      inspect();
-    });
-  }
-
-  async function readWorkerVersion(worker) {
-    const channel = new MessageChannel();
-    try {
-      const reply = new Promise((resolve) => {
-        channel.port1.onmessage = (event) => resolve(event.data?.version);
+    function report(message) {
+      document.querySelectorAll('[data-acs-update-status]').forEach(node => { node.textContent = message; });
+    }
+    function deadline(task, milliseconds) {
+      return new Promise((resolve, reject) => {
+        const timer = setTimeout(() => reject(Error('The update check timed out. Please try again.')), milliseconds);
+        Promise.resolve(task).then(value => { clearTimeout(timer); resolve(value); }, error => { clearTimeout(timer); reject(error); });
       });
-      worker.postMessage({ type: "ACS_GET_VERSION" }, [channel.port2]);
-      return await withTimeout(reply, 5000, "Could not verify the installed version. Please try again.");
-    } finally {
-      channel.port1.close();
     }
-  }
-
-  async function checkForUpdates() {
-    if (updateButton.disabled) return;
-    if (!("serviceWorker" in navigator) || !/^https?:$/.test(location.protocol)) {
-      updateStatus.textContent = "Open ACS Web Apps on its website or as an installed app to check for updates.";
-      return;
+    function versionOf(worker) {
+      return new Promise((resolve, reject) => {
+        const channel = new MessageChannel();
+        const timer = setTimeout(() => finish(Error('Could not verify the app version. Please try again.')), 5000);
+        function finish(error, value) {
+          clearTimeout(timer);
+          channel.port1.close();
+          if (error) reject(error); else resolve(value);
+        }
+        channel.port1.onmessage = event => {
+          const version = event.data && event.data.version;
+          if (typeof version !== 'string' || !/^.+-v\d+$/.test(version)) finish(Error('The app returned an invalid update version.'));
+          else finish(null, version);
+        };
+        try { worker.postMessage({ type: 'ACS_GET_VERSION' }, [channel.port2]); } catch (error) { finish(error); }
+      });
     }
-    if (!navigator.onLine) {
-      updateStatus.textContent = "You’re offline. Connect to the internet and try again.";
-      return;
+    function pinned() {
+      try { return localStorage.getItem(pinKey); } catch (error) { return null; }
     }
-
-    updateButton.disabled = true;
-    updateStatus.textContent = "Checking for updates…";
-    try {
-      const timeoutMessage = "The update check timed out. Please try again.";
-      const registration = await withTimeout(
-        navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }), 20000, timeoutMessage
-      );
-      await withTimeout(registration.update(), 20000, timeoutMessage);
-      const candidate = registration.installing || registration.waiting;
-      if (candidate) {
-        updateStatus.textContent = "Installing update…";
-        await waitForActivation(candidate);
+    async function setPin(version) {
+      try {
+        if (version) localStorage.setItem(pinKey, version); else localStorage.removeItem(pinKey);
+      } catch (error) { /* storage unavailable */ }
+      if (window.caches && registration) {
+        const cache = await caches.open('acs-version-pin');
+        const key = new URL('pin', registration.scope).href;
+        if (version) await cache.put(key, new Response(version));
+        else await cache.delete(key);
       }
-      const worker = registration.active;
-      if (!worker) throw new Error("No installed version found. Reload and try again.");
-      const version = await readWorkerVersion(worker);
-      if (!/^acswebapps-home-v\d+$/.test(version)) throw new Error("Could not verify the installed version. Please try again.");
-      if (version !== pageVersion) {
-        updateStatus.textContent = "Update ready. Restarting…";
-        location.reload();
+      const worker = registration && (registration.active || navigator.serviceWorker.controller);
+      if (worker) { try { worker.postMessage({ type: 'ACS_SET_PIN', version: version || null }); } catch (error) { /* ignore */ } }
+    }
+    async function findPrevious() {
+      if (!window.caches) return null;
+      const keys = await caches.keys();
+      const versions = keys.filter(k => k.indexOf(prefix) !== -1 && /-v\d+$/.test(k) && num(k) < num(pageVersion));
+      versions.sort((a, b) => num(b) - num(a));
+      // Cache names may carry a scope prefix (Define); keep the full cache name.
+      return versions.length ? versions[0] : null;
+    }
+
+    /* ---------- UI: version line, revert button, update banner ---------- */
+    let versionLine = null;
+    let revertButton = null;
+    let banner = null;
+    function ensureUI() {
+      const containers = document.querySelectorAll('[data-acs-update]');
+      containers.forEach(container => {
+        if (container.querySelector('[data-acs-version-line]')) return;
+        versionLine = document.createElement('p');
+        versionLine.setAttribute('data-acs-version-line', '');
+        versionLine.className = 'acs-update-note';
+        container.insertBefore(versionLine, container.firstChild);
+        revertButton = document.createElement('button');
+        revertButton.type = 'button';
+        revertButton.setAttribute('data-acs-revert-button', '');
+        revertButton.hidden = true;
+        container.appendChild(revertButton);
+      });
+      refreshUI();
+    }
+    function refreshUI() {
+      const pin = pinned();
+      document.querySelectorAll('[data-acs-version-line]').forEach(node => {
+        node.textContent = pin && pin !== pageVersion
+          ? 'Version ' + short(pin) + ' (reverted; ' + short(pageVersion) + ' is saved)'
+          : 'Version ' + short(pageVersion) + (pin ? ' (reverted)' : '');
+      });
+      document.querySelectorAll('[data-acs-revert-button]').forEach(button => {
+        if (pin) {
+          button.hidden = false;
+          button.textContent = 'Update to ' + short(pageVersion);
+          button.onclick = async () => { await setPin(null); location.reload(); };
+        } else if (previousVersion) {
+          button.hidden = false;
+          button.textContent = 'Revert to previous version ' + short(previousVersion);
+          button.onclick = async () => {
+            await setPin(previousVersion);
+            report('Reverting to ' + short(previousVersion) + '…');
+            location.reload();
+          };
+        } else {
+          button.hidden = true;
+        }
+      });
+    }
+    function showBanner(version) {
+      hideBanner();
+      banner = document.createElement('div');
+      banner.setAttribute('data-acs-update-banner', '');
+      banner.setAttribute('role', 'status');
+      banner.style.cssText = 'position:fixed;left:12px;right:12px;bottom:12px;z-index:2147483647;' +
+        'display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;' +
+        'background:#20242b;color:#f8fafc;border-radius:12px;padding:12px 16px;' +
+        'font:14px/1.4 system-ui,sans-serif;box-shadow:0 8px 30px rgba(0,0,0,.35)';
+      const text = document.createElement('span');
+      text.textContent = 'New version ' + short(version) + ' available.';
+      const update = document.createElement('button');
+      update.type = 'button';
+      update.textContent = 'Update';
+      update.style.cssText = 'font:inherit;font-weight:600;border:0;border-radius:8px;padding:8px 16px;cursor:pointer;background:#527dff;color:#fff';
+      update.onclick = applyUpdate;
+      const later = document.createElement('button');
+      later.type = 'button';
+      later.textContent = 'Later';
+      later.style.cssText = 'font:inherit;border:1px solid #8a93a5;border-radius:8px;padding:8px 16px;cursor:pointer;background:transparent;color:inherit';
+      later.onclick = () => {
+        try { localStorage.setItem(dismissKey, version); } catch (error) { /* ignore */ }
+        hideBanner();
+        report('New version ' + short(version) + ' available. Use Check for updates when you are ready.');
+      };
+      banner.append(text, update, later);
+      document.body.appendChild(banner);
+    }
+    function hideBanner() {
+      if (banner) { banner.remove(); banner = null; }
+    }
+    async function applyUpdate() {
+      hideBanner();
+      await setPin(null);
+      try { localStorage.removeItem(dismissKey); } catch (error) { /* ignore */ }
+      if (waitingWorker) {
+        report('Updating…');
+        let reloaded = false;
+        navigator.serviceWorker.addEventListener('controllerchange', () => {
+          if (!reloaded) { reloaded = true; location.reload(); }
+        });
+        try { waitingWorker.postMessage({ type: 'ACS_SKIP_WAITING' }); } catch (error) { location.reload(); }
+        setTimeout(() => { if (!reloaded) location.reload(); }, 5000);
       } else {
-        updateStatus.textContent = "ACS Web Apps is up to date.";
+        location.reload();
       }
-    } catch (error) {
-      updateStatus.textContent = error.name === "Error" ? error.message :
-        "Could not check for updates. Check your connection and try again.";
-    } finally {
-      updateButton.disabled = false;
     }
-  }
+
+    /* ---------- update check ---------- */
+    async function noteCandidate(worker, manual) {
+      if (!worker) return false;
+      let version = null;
+      try { version = await versionOf(worker); } catch (error) { /* fall through */ }
+      if (!version || num(version) <= num(pageVersion)) return false;
+      waitingWorker = worker;
+      waitingVersion = version;
+      let dismissed = null;
+      try { dismissed = localStorage.getItem(dismissKey); } catch (error) { /* ignore */ }
+      if (manual || dismissed !== version) showBanner(version);
+      report('New version ' + short(version) + ' available.');
+      return true;
+    }
+    async function check(manual) {
+      if (busy) return;
+      if (!('serviceWorker' in navigator) || !/^https?:$/.test(location.protocol)) {
+        if (manual) report('Updates are available from the website or installed app.');
+        return;
+      }
+      if (navigator.onLine === false) {
+        if (manual) report('You’re offline. Connect to the internet and try again.');
+        return;
+      }
+      busy = true;
+      document.querySelectorAll('[data-acs-update-button]').forEach(button => { button.disabled = true; });
+      if (manual) report('Checking for updates…');
+      try {
+        registration = await deadline(navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }), 20000);
+        watchRegistration();
+        await deadline(registration.update(), 20000);
+        const candidate = registration.waiting || registration.installing;
+        if (candidate && await noteCandidate(candidate, manual)) return;
+        if (manual) report('This app is up to date (' + short(pageVersion) + ').');
+      } catch (error) {
+        if (manual) {
+          report(error.message && /update|version|install|reload/i.test(error.message)
+            ? error.message : 'Could not check for updates. Check your connection and try again.');
+        }
+      } finally {
+        busy = false;
+        document.querySelectorAll('[data-acs-update-button]').forEach(button => { button.disabled = false; });
+      }
+    }
+    function watchRegistration() {
+      if (!registration || registration.__acsWatched) return;
+      registration.__acsWatched = true;
+      registration.addEventListener('updatefound', () => {
+        const worker = registration.installing;
+        if (!worker) return;
+        worker.addEventListener('statechange', () => {
+          if (worker.state === 'installed' && navigator.serviceWorker.controller) noteCandidate(worker, false);
+        });
+      });
+    }
+
+    async function init() {
+      ensureUI();
+      if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+        try {
+          registration = await navigator.serviceWorker.getRegistration();
+          if (registration) watchRegistration();
+        } catch (error) { /* ignore */ }
+      }
+      previousVersion = await findPrevious().catch(() => null);
+      refreshUI();
+      const pin = pinned();
+      if (pin && pin !== pageVersion && registration) {
+        // A reverted version is pinned but this page came from the newer cache
+        // (e.g. the service worker restarted). Re-apply the pin and reload once.
+        let guard = null;
+        try { guard = sessionStorage.getItem(pinKey + '-reload'); } catch (error) { /* ignore */ }
+        if (guard !== pin) {
+          try { sessionStorage.setItem(pinKey + '-reload', pin); } catch (error) { /* ignore */ }
+          await setPin(pin);
+          location.reload();
+          return;
+        }
+      }
+      if (!pin) check(false);
+    }
+
+    // Some apps dismiss help on any click/key. Keep updater interactions inside help.
+    document.addEventListener('pointerdown', event => {
+      if (event.target.closest('[data-acs-update],[data-acs-update-banner]')) event.stopPropagation();
+    }, true);
+    document.addEventListener('keydown', event => {
+      if (event.key !== 'Escape' && event.target.closest('[data-acs-update],[data-acs-update-banner]')) event.stopPropagation();
+    }, true);
+    document.addEventListener('click', event => {
+      if (!event.target.closest('[data-acs-update-button]')) return;
+      event.preventDefault(); event.stopPropagation(); check(true);
+    }, true);
+    window.addEventListener('online', () => { if (!pinned()) check(false); });
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && !pinned()) check(false);
+    });
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+    else init();
+  }());
 
   /* ---------- keyboard shortcuts ---------- */
   document.addEventListener("keydown", (event) => {

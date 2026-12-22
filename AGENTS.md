@@ -59,6 +59,24 @@ The home page (`index.html`) renders an app directory from a registry; each app 
 
 The root `sw.js` follows the same rule for the home page (`index.html`, `manifest.json`, `assets/*` in its `SHELL`). Every app `sw.js` has a `VERSION` string like `"verse-lookup-v7"`. When you modify an app's `index.html`, `manifest.webmanifest`, or any file in `FILES`: **bump the version** (increment the trailing number) and update the `FILES` list if needed. Skipping this leaves installed users on stale, broken apps.
 
+### Updates, prompts and revert
+
+Every app and the home page show their version (help/About panel), check for
+updates when online (on load, on reconnect, on becoming visible, and via
+**Check for updates**), and prompt **Update / Later** when a new version is
+found — updates never force-activate mid-use, so do not call
+`self.skipWaiting()` on install; the page sends `ACS_SKIP_WAITING` only when
+the user taps Update. Activate keeps the previous version's cache
+(`acsPruneCaches` in each `sw.js`) so **Revert to previous version** can pin
+and serve it, online or offline; the next online check re-offers the update,
+and Later dismisses that version until a newer one appears. The updater
+snippet (`#acswebapps-updater`, `data-version` aligned with `sw.js`) is
+embedded in each app's `index.html` to stay self-contained;
+`bible-connections` and `show-songs` index files are too large to edit
+inline, so their workers inject the same UI into navigation responses.
+Keep `sw.js` VERSION, index `data-version`, and the registry `version:`
+field in sync — `python3 scripts/check-versions.py` verifies all three.
+
 ## Custom domain and base paths
 
 The site has two valid public origins, and which one you are on decides the base path:
