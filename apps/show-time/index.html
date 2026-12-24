@@ -17,7 +17,7 @@
 :root[data-theme=dark]{color-scheme:dark;--bg:#171a17;--ink:#eceee6;--muted:#a1a799;--line:#353b31;--accent:#bccd9c;--panel:#20241e}
 :root[data-theme=white]{color-scheme:light;--bg:#fff;--ink:#000;--muted:#000;--line:#bfbfbf;--accent:#000;--panel:#fff}
 :root[data-theme=black]{color-scheme:dark;--bg:#000;--ink:#fff;--muted:#fff;--line:#444;--accent:#fff;--panel:#000}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 system-ui,-apple-system,sans-serif}button,a,input{-webkit-tap-highlight-color:transparent}button{font:inherit;color:inherit;cursor:pointer;background:transparent;border:1px solid var(--line);border-radius:100px;padding:10px 19px}button:hover{background:var(--line)}:focus-visible{outline:2px solid var(--accent);outline-offset:6px}header{position:absolute;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:24px 32px;gap:12px}header{top:0}a{color:var(--muted);text-decoration:none}.brand{letter-spacing:.2em;font-size:12px}.brand .next{color:var(--muted)}.tools{display:flex;gap:8px}.tools button{font-size:12px;padding:8px 13px}main{min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:110px 20px 140px}#time{width:100%;max-width:none;border:0;padding:0;outline-offset:8px;background:transparent;color:var(--ink);font:300 clamp(72px,20vw,250px)/1.15 ui-monospace,SFMono-Regular,Consolas,monospace;font-variant-numeric:tabular-nums;text-align:center;letter-spacing:-.075em;border-radius:8px;caret-color:var(--accent)}#time:focus{outline:1px solid var(--line)}#status{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.actions{margin-top:24px}[hidden]{display:none!important}.actions{display:flex;gap:10px}.primary{background:var(--ink);color:var(--bg);border-color:var(--ink);min-width:122px}.primary:hover{background:var(--accent);border-color:var(--accent)}.primary.running{background:#b93824;border-color:#b93824;color:#fff}.primary.running:hover{background:#982d1c;border-color:#982d1c}.hint{display:flex;gap:20px;justify-content:center;flex-wrap:wrap;margin-top:40px;font-size:12px;color:var(--muted)}kbd{font:inherit;color:var(--ink)}#progress{position:fixed;bottom:0;left:0;height:3px;background:var(--accent);width:0;transition:width .2s linear}dialog{color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:26px;width:min(460px,calc(100% - 32px));max-height:80svh}dialog::backdrop{background:#0005;backdrop-filter:blur(5px)}.dialog-head{display:flex;align-items:center;justify-content:space-between;gap:12px}h2{font-size:18px;font-weight:500;margin:0}#history-list{list-style:none;padding:0;margin:22px 0}#history-list li{display:flex;align-items:center;justify-content:space-between;padding:13px 0;border-top:1px solid var(--line);gap:12px}#history-list small{display:block;color:var(--muted);font-size:11px}.empty,.privacy{color:var(--muted);font-size:12px}.done #time{color:var(--accent)}@media(max-width:600px){header{padding:20px}.hint{max-width:300px;gap:8px 18px}.tools{gap:5px}.tools button{padding:7px 10px}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 system-ui,-apple-system,sans-serif}button,a,input{-webkit-tap-highlight-color:transparent}button{font:inherit;color:inherit;cursor:pointer;background:transparent;border:1px solid var(--line);border-radius:100px;padding:10px 19px}button:hover{background:var(--line)}:focus-visible{outline:2px solid var(--accent);outline-offset:6px}header{position:absolute;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:24px 32px;gap:12px}header{top:0}a{color:var(--muted);text-decoration:none}.brand{letter-spacing:.2em;font-size:12px}.brand .next{color:var(--muted)}.tools{display:flex;gap:8px}.tools button{font-size:12px;padding:8px 13px}main{min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:110px 20px 140px}#time{width:100%;max-width:none;border:0;padding:0;outline-offset:8px;background:transparent;color:var(--ink);font:300 clamp(72px,20vw,250px)/1.15 ui-monospace,SFMono-Regular,Consolas,monospace;font-variant-numeric:tabular-nums;text-align:center;letter-spacing:-.075em;border-radius:8px;caret-color:var(--accent)}#time:focus{outline:1px solid var(--line)}#status{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.save-error{color:var(--muted);text-align:center;margin-bottom:12px}.actions{margin-top:24px}[hidden]{display:none!important}.actions{display:flex;gap:10px}.primary{background:var(--ink);color:var(--bg);border-color:var(--ink);min-width:122px}.primary:hover{background:var(--accent);border-color:var(--accent)}.primary.running{background:#b93824;border-color:#b93824;color:#fff}.primary.running:hover{background:#982d1c;border-color:#982d1c}.hint{display:flex;gap:20px;justify-content:center;flex-wrap:wrap;margin-top:40px;font-size:12px;color:var(--muted)}kbd{font:inherit;color:var(--ink)}#progress{position:fixed;bottom:0;left:0;height:3px;background:var(--accent);width:0;transition:width .2s linear}dialog{color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:26px;width:min(460px,calc(100% - 32px));max-height:80svh}dialog::backdrop{background:#0005;backdrop-filter:blur(5px)}.dialog-head{display:flex;align-items:center;justify-content:space-between;gap:12px}h2{font-size:18px;font-weight:500;margin:0}#history-list{list-style:none;padding:0;margin:22px 0}#history-list li{display:flex;align-items:center;justify-content:space-between;padding:13px 0;border-top:1px solid var(--line);gap:12px}#history-list small{display:block;color:var(--muted);font-size:11px}.empty,.privacy{color:var(--muted);font-size:12px}.done #time{color:var(--accent)}@media(max-width:600px){header{padding:20px}.hint{max-width:300px;gap:8px 18px}.tools{gap:5px}.tools button{padding:7px 10px}}
 #help{position:fixed;right:20px;bottom:20px;width:40px;height:40px;padding:0;font-size:20px;background:var(--bg)}#help-dialog .hint{display:grid;grid-template-columns:1fr;justify-content:start;gap:12px;margin-top:24px;max-width:none}#help-dialog kbd{display:inline-block;min-width:90px}
 .icon-button svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;display:block}.tools .icon-button{width:38px;height:38px;padding:8px;display:grid;place-items:center}
 /* Settings dialog */
@@ -105,6 +105,7 @@
 <main>
 <input id="time" value="01:30" inputmode="numeric" autocomplete="off" spellcheck="false" aria-label="Timer duration in minutes and seconds. Type digits; last two digits are seconds.">
 <p id="status" role="status" aria-live="polite">Ready when you are.</p>
+<p id="save-error" role="alert" hidden>Timer or history changes could not be saved.</p>
 <div class="actions" id="actions"><button id="toggle" class="primary">Start</button><button id="reset">Reset</button></div>
 
 </main>
@@ -113,7 +114,7 @@
 <dialog id="help-dialog" aria-labelledby="help-title"><div class="dialog-head"><h2 id="help-title">Keyboard shortcuts</h2><button id="close-help" aria-label="Close keyboard shortcuts">Close</button></div><p>Show Time is part of the <a href="../../" style="color:inherit;text-decoration:underline">ACS Web Apps project</a>.</p><div class="hint"><span><kbd>/ or ?</kbd> toggle shortcuts</span><span><kbd>T</kbd> timer / clock / stopwatch</span><span><kbd>0–9</kbd> type time</span><span><kbd>← →</kbd> minutes</span><span><kbd>↓ ↑</kbd> seconds</span><span><kbd>enter</kbd> start / stop</span><span><kbd>space</kbd> start / reset paused</span><span><kbd>R</kbd> restart running</span><span><kbd>H</kbd> theme</span><span><kbd>D</kbd> decimals</span><span><kbd>M</kbd> sound</span><span><kbd>A</kbd> ambient on / off</span><span><kbd>− +</kbd> size</span><span><kbd>F</kbd> fill</span><span><kbd>shift F</kbd> full screen</span></div><div class="acs-update" data-acs-update><button type="button" data-acs-update-button>Check for updates</button><p class="acs-update-note">Save your work first; an update restarts the app.</p><p data-acs-update-status role="status" aria-live="polite"></p></div></dialog>
 <div id="progress" aria-hidden="true"></div>
 <dialog id="ambient-dialog" aria-labelledby="ambient-title"><div class="dialog-head"><h2 id="ambient-title">Ambient sounds</h2><button id="close-ambient" aria-label="Close ambient sounds">Close</button></div><div class="row"><label for="ambient-enable">Play ambient sound</label><button id="ambient-enable" aria-pressed="false">Off</button></div><div id="ambient-options" hidden><p class="choice-label" style="font-size:12px;color:var(--muted);margin:14px 0 0">Sound</p><div class="choice" role="group" aria-label="Ambient sound choice"><button data-sound="rain" aria-pressed="false">Rain</button><button data-sound="forest" aria-pressed="false">Forest</button><button data-sound="ocean" aria-pressed="false">Ocean</button><button data-sound="white" aria-pressed="false">White noise</button></div><div class="row"><label for="ambient-volume">Volume</label><input id="ambient-volume" type="range" min="0" max="100" value="50" aria-label="Ambient sound volume"></div><p style="font-size:12px;color:var(--muted);margin:8px 0 0">Sound plays continuously until turned off. Press <kbd>A</kbd> to stop it quickly.</p></div></dialog>
-<dialog id="history-dialog" aria-labelledby="history-title"><div class="dialog-head"><h2 id="history-title">Your time, remembered.</h2><button id="close-history" aria-label="Close history">Close</button></div><p class="privacy">Saved on this device. Select a duration to use it again.</p><ul id="history-list"></ul><button id="clear-history">Clear history</button></dialog>
+<dialog id="history-dialog" aria-labelledby="history-title"><div class="dialog-head"><h2 id="history-title">Your time, remembered.</h2><button id="close-history" aria-label="Close history">Close</button></div><p class="privacy" id="history-status" role="status">Saved on this device. Select a duration to use it again.</p><ul id="history-list"></ul><button id="clear-history">Clear history</button></dialog>
 <dialog id="settings-dialog" aria-labelledby="settings-title">
   <div class="dialog-head"><h2 id="settings-title">Settings</h2><button id="close-settings" type="button" aria-label="Close settings">Close</button></div>
   <div class="row">
@@ -173,7 +174,7 @@ function cycleTheme() {
  try { localStorage.setItem('acswebapps-timer-theme',theme); } catch (_) {}
 }
 let duration = 90000, remaining = duration, deadline = null, startedAt = null, history = [], digits = '', editing = false;
-let storageOK = true;
+let storageOK = true, viewStorageOK = true;
 let mode = 'timer', elapsed = 0, stopwatchStart = null;
 try {
  const view = JSON.parse(localStorage.getItem('acswebapps-timer-view'));
@@ -182,8 +183,8 @@ try {
  if (Number.isFinite(view.elapsed) && view.elapsed >= 0) elapsed = view.elapsed;
  if (Number.isFinite(view.stopwatchStart)) stopwatchStart = view.stopwatchStart;
  }
-} catch (_) {}
-function saveView() { try { localStorage.setItem('acswebapps-timer-view', JSON.stringify({mode,elapsed,stopwatchStart})); } catch (_) { storageOK = false; } }
+} catch (_) { viewStorageOK = false; }
+function saveView() { try { localStorage.setItem('acswebapps-timer-view', JSON.stringify({mode,elapsed,stopwatchStart})); viewStorageOK = true; } catch (_) { viewStorageOK = false; } }
 function stopwatchElapsed() { return elapsed + (stopwatchStart === null ? 0 : Math.max(0, Date.now() - stopwatchStart)); }
 function cycleMode() { mode = ['timer','clock','stopwatch'][(['timer','clock','stopwatch'].indexOf(mode) + 1) % 3]; editing = false; saveView(); render(); }
 function toggleStopwatch() {
@@ -533,7 +534,7 @@ function viewTime() {
  }
  return displayTime(remaining);
 }
-function save() { try { localStorage.setItem(KEY, JSON.stringify({duration,remaining,deadline,startedAt,history})); } catch (_) { storageOK = false; } }
+function save() { try { localStorage.setItem(KEY, JSON.stringify({duration,remaining,deadline,startedAt,history})); storageOK = true; } catch (_) { storageOK = false; } }
 try {
  const saved = JSON.parse(localStorage.getItem(KEY));
  if (saved && Number.isFinite(saved.duration) && saved.duration >= 0 && saved.duration <= MAX * 1000 && Number.isFinite(saved.remaining) && saved.remaining >= 0 && saved.remaining <= saved.duration) {
@@ -606,7 +607,7 @@ $('mode').title = 'Cycle to ' + (nextMode === 'timer' ? 'Timer' : nextMode === '
  $('toggle').classList.toggle('running', deadline !== null);
  $('toggle').textContent = deadline !== null ? 'Pause' : remaining === 0 ? 'Start again' : startedAt !== null ? 'Resume' : 'Start';
  const done = remaining === 0 && duration > 0;
- $('status').textContent = deadline !== null ? 'One moment at a time.' : done ? 'Time is up.' : startedAt !== null ? 'Paused. Take your time.' : 'Ready when you are.';
+ let status = deadline !== null ? 'One moment at a time.' : done ? 'Time is up.' : startedAt !== null ? 'Paused. Take your time.' : 'Ready when you are.';
  document.body.classList.toggle('done',done);
  $('progress').style.width = (duration ? 100 * (1 - remaining / duration) : 0) + '%';
  $('count').textContent = history.length || '';
@@ -615,11 +616,20 @@ $('mode').title = 'Cycle to ' + (nextMode === 'timer' ? 'Timer' : nextMode === '
  const running = mode === 'stopwatch' && stopwatchStart !== null;
  $('toggle').classList.toggle('running', running);
  $('toggle').textContent = running ? 'Pause' : elapsed > 0 ? 'Resume' : 'Start';
- $('status').textContent = mode === 'clock' ? '' : running ? 'Running' : elapsed > 0 ? 'Paused' : 'Ready when you are.';
+ status = mode === 'clock' ? '' : running ? 'Running' : elapsed > 0 ? 'Paused' : 'Ready when you are.';
  document.body.classList.toggle('done', false);
  $('progress').style.width = '0%';
  document.title = (mode === 'clock' ? 'Clock' : 'Stopwatch') + ' · Show Time';
  }
+ const saveFailed = !storageOK || !viewStorageOK;
+ const showSaveError = saveFailed && !document.fullscreenElement &&
+   (mode === 'timer' ? deadline === null : mode === 'stopwatch' && stopwatchStart === null);
+  $('status').textContent = status;
+  if ($('save-error')) $('save-error').hidden = !showSaveError;
+ const historyStatus = !saveFailed
+   ? 'Saved on this device. Select a duration to use it again.'
+   : 'Timer or history changes could not be saved.';
+ if ($('history-status').textContent !== historyStatus) $('history-status').textContent = historyStatus;
 }
 function setTime(seconds) {
  sync(); if (mode !== 'timer' || deadline !== null) return;
@@ -784,7 +794,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) window.
 }());
   </script>
 
-<script id="acswebapps-updater" data-version="show-time-v47">
+<script id="acswebapps-updater" data-version="show-time-v49">
 // Self-contained app updater. Keep data-version aligned with this app's service-worker cache.
 (function () {
   'use strict';
